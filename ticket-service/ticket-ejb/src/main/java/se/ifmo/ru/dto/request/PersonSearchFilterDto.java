@@ -4,11 +4,16 @@ import jakarta.validation.constraints.Positive;
 import lombok.Data;
 import se.ifmo.ru.validation.ValidPersonSearchRanges;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDate;
 
 @Data
 @ValidPersonSearchRanges
-public class PersonSearchFilterDto {
+public class PersonSearchFilterDto implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     @Positive private Long id;
     private LocalDate birthday;
     private LocalDate birthdayFrom;

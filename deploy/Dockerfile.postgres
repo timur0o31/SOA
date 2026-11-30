@@ -1,0 +1,2 @@
+FROM postgres:18
+COPY migrations/ /docker-entrypoint-initdb.d/

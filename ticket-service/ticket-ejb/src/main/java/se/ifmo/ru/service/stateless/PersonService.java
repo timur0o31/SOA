@@ -81,8 +81,8 @@ public class PersonService implements PersonRemote, PersonLocal {
         List<Sort<Person>> sorts = new ArrayList<>();
         if (requestDto.getSort() != null) {
             for (var item : requestDto.getSort()) {
-                String field = item.field();
-                String direction = item.direction();
+                String field = item.getField();
+                String direction = item.getDirection();
                 if ("DESC".equalsIgnoreCase(direction)) {
                     sorts.add(Sort.desc(field));
                 }else{

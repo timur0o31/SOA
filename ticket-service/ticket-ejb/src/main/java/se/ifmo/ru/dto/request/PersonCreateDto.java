@@ -1,7 +1,31 @@
 package se.ifmo.ru.dto.request;
+
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDate;
-public record PersonCreateDto(@PastOrPresent @NotNull LocalDate birthday,
-                              @Positive Integer weight,
-                              @NotNull @Valid LocationDto location) {}
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class PersonCreateDto implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    @PastOrPresent
+    @NotNull
+    private LocalDate birthday;
+
+    @Positive
+    private Integer weight;
+
+    @NotNull
+    @Valid
+    private LocationDto location;
+}

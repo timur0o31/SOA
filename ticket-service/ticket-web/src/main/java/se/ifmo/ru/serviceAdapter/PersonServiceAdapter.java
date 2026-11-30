@@ -1,13 +1,14 @@
 package se.ifmo.ru.serviceAdapter;
 
 import jakarta.ejb.EJB;
+import jakarta.enterprise.context.ApplicationScoped;
 import se.ifmo.ru.dto.request.PersonCreateDto;
 import se.ifmo.ru.dto.request.PersonSearchFilterDto;
 import se.ifmo.ru.dto.request.SearchDto;
 import se.ifmo.ru.dto.response.PersonResponseDto;
 import se.ifmo.ru.dto.response.ResponsePaginationDto;
 import se.ifmo.ru.service.remote.PersonRemote;
-
+@ApplicationScoped
 public class PersonServiceAdapter {
     @EJB(lookup = "java:global/ticket_ejb-1.0-SNAPSHOT/PersonService!se.ifmo.ru.service.remote.PersonRemote")
     private PersonRemote personRemote;

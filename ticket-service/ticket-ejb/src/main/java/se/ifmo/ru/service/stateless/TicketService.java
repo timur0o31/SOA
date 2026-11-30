@@ -43,8 +43,8 @@ public class TicketService implements TicketRemote {
 
     @Transactional(Transactional.TxType.REQUIRED)
     public TicketResponseDto saveTicket(TicketCreateDto ticketCreateDto) {
-        log.info("Создание билета: eventId={}", ticketCreateDto.eventId());
-        Person person = parsePerson(ticketCreateDto.personId(), ticketCreateDto.person());
+        log.info("Создание билета: eventId={}", ticketCreateDto.getEventId());
+        Person person = parsePerson(ticketCreateDto.getPersonId(), ticketCreateDto.getPerson());
         Ticket ticket = ticketMapper.toTicket(ticketCreateDto);
         ticket.setPerson(person);
         ticketRepository.save(ticket);
@@ -80,7 +80,7 @@ public class TicketService implements TicketRemote {
     public TicketResponseDto updateTicket(Long ticketId, TicketUpdateDto ticketCreateDto) {
         log.info("Обновление билета: ticketId={}", ticketId);
         Ticket ticket = ticketRepository.findById(ticketId);
-        Person person = parsePerson(null, ticketCreateDto.person());
+        Person person = parsePerson(null, ticketCreateDto.getPerson());
         ticketMapper.updateTicket(ticketCreateDto, ticket);
         ticket.setPerson(person);
         ticketRepository.update(ticket);
@@ -95,8 +95,8 @@ public class TicketService implements TicketRemote {
             throw new RequestValidationException("person", "Нельзя одновременно указывать personId и person");
         if (personId != null)
             return personService.getPersonById(personId);
-        if(personDto.id()!=null)
-            return personService.getPersonById(personDto.id());
+        if(personDto.getId()!=null)
+            return personService.getPersonById(personDto.getId());
         return personService.savePersonEntity(personDto.toCreate());
     }
 
@@ -117,8 +117,8 @@ public class TicketService implements TicketRemote {
         List<Sort<Ticket>> sorts = new ArrayList<>();
         if (dto.getSort() != null) {
             for (SortDto s : dto.getSort()) {
-                String path = s.field();
-                if ("DESC".equalsIgnoreCase(s.direction())) {
+                String path = s.getField();
+                if ("DESC".equalsIgnoreCase(s.getDirection())) {
                     sorts.add(Sort.desc(path));
                 } else {
                     sorts.add(Sort.asc(path));

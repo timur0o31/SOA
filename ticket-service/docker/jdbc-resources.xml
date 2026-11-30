@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC
+        "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN"
+        "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<resources>
+    <jdbc-connection-pool name="SharedDBPool"
+                          datasource-classname="org.postgresql.ds.PGSimpleDataSource"
+                          res-type="javax.sql.DataSource"
+                          steady-pool-size="0"
+                          max-pool-size="8"
+                          transaction-isolation-level="read-committed">
+        <property name="serverName" value="${ENV=DB_HOST}"/>
+        <property name="portNumber" value="5432"/>
+        <property name="databaseName" value="soa_lab_db"/>
+        <property name="user" value="${ENV=POSTGRES_USER}"/>
+        <property name="password" value="${ENV=POSTGRES_PASSWORD}"/>
+    </jdbc-connection-pool>
+
+    <jdbc-connection-pool name="RepeatableReadPool"
+                          datasource-classname="org.postgresql.ds.PGSimpleDataSource"
+                          res-type="javax.sql.DataSource"
+                          steady-pool-size="0"
+                          max-pool-size="8"
+                          transaction-isolation-level="repeatable-read">
+        <property name="serverName" value="${ENV=DB_HOST}"/>
+        <property name="portNumber" value="5432"/>
+        <property name="databaseName" value="soa_lab_db"/>
+        <property name="user" value="${ENV=POSTGRES_USER}"/>
+        <property name="password" value="${ENV=POSTGRES_PASSWORD}"/>
+    </jdbc-connection-pool>
+
+    <jdbc-connection-pool name="SerializablePool"
+                          datasource-classname="org.postgresql.ds.PGSimpleDataSource"
+                          res-type="javax.sql.DataSource"
+                          steady-pool-size="0"
+                          max-pool-size="8"
+                          transaction-isolation-level="serializable">
+        <property name="serverName" value="${ENV=DB_HOST}"/>
+        <property name="portNumber" value="5432"/>
+        <property name="databaseName" value="soa_lab_db"/>
+        <property name="user" value="${ENV=POSTGRES_USER}"/>
+        <property name="password" value="${ENV=POSTGRES_PASSWORD}"/>
+    </jdbc-connection-pool>
+    <jdbc-resource jndi-name="jdbc/SharedDB" pool-name="SharedDBPool"/>
+    <jdbc-resource jndi-name="jdbc/RepeatableRead" pool-name="RepeatableReadPool"/>
+    <jdbc-resource jndi-name="jdbc/Serializable" pool-name="SerializablePool"/>
+</resources>

@@ -6,13 +6,18 @@ import lombok.Data;
 import se.ifmo.ru.enums.TicketType;
 import se.ifmo.ru.validation.ValidTicketsSearchRanges;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 @Data
 @ValidTicketsSearchRanges
-public class TicketSearchFilterDto {
+public class TicketSearchFilterDto implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     @Positive private Long id;
     @Size(min = 1) private String nameContains;
     @DecimalMin(value = "-495", inclusive = false)
