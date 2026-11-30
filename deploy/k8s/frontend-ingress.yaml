@@ -3,10 +3,17 @@ kind: Ingress
 metadata:
   name: frontend
   namespace: soa-lab
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   ingressClassName: traefik
+  tls:
+    - hosts:
+        - e345ee.ru
+      secretName: frontend-public-tls
   rules:
-    - http:
+    - host: e345ee.ru
+      http:
         paths:
           - path: /
             pathType: Prefix
