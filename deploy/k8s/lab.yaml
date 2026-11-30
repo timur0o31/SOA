@@ -44,6 +44,8 @@ spec:
                 - sh
                 - -c
                 - 'pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+            timeoutSeconds: 15
+            periodSeconds: 20
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql
@@ -77,6 +79,9 @@ metadata:
   name: ticket-service
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
+  progressDeadlineSeconds: 900
   selector:
     matchLabels:
       app: ticket-service
@@ -87,6 +92,15 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/arch: amd64
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [debian-sony]
       containers:
         - name: ticket-service
           image: talmetov/soa-ticket:lab3-v2
@@ -112,13 +126,15 @@ spec:
             httpGet:
               path: /api/v1/tickets/price/sum
               port: 8080
-            periodSeconds: 5
-            failureThreshold: 36
+            periodSeconds: 10
+            timeoutSeconds: 15
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /api/v1/tickets/price/sum
               port: 8080
-            periodSeconds: 10
+            timeoutSeconds: 15
+            periodSeconds: 20
       volumes:
         - name: ticket-tls
           secret:
