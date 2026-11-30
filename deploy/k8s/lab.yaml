@@ -67,6 +67,9 @@ spec:
   ports:
     - port: 8080
       name: http
+    - name: https
+      port: 8181
+      targetPort: 8181
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -86,15 +89,25 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: ticket-service
-          image: talmetov/soa-ticket:lab3-v1
+          image: talmetov/soa-ticket:lab3-v2
           env:
             - name: DB_HOST
               value: postgresql
+            - name: TICKET_TLS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ticket-keystore-password
+                  key: password
           envFrom:
             - secretRef:
                 name: soa-db
           ports:
             - containerPort: 8080
+            - containerPort: 8181
+          volumeMounts:
+            - name: ticket-tls
+              mountPath: /run/ticket-tls
+              readOnly: true
           startupProbe:
             httpGet:
               path: /api/v1/tickets/price/sum
@@ -106,6 +119,13 @@ spec:
               path: /api/v1/tickets/price/sum
               port: 8080
             periodSeconds: 10
+      volumes:
+        - name: ticket-tls
+          secret:
+            secretName: ticket-service-cert
+            items:
+              - key: keystore.p12
+                path: keystore.p12
 ---
 apiVersion: v1
 kind: Service

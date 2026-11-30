@@ -1,0 +1,62 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: soa-bootstrap
+  namespace: soa-lab
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: soa-root-ca
+  namespace: soa-lab
+spec:
+  isCA: true
+  commonName: SOA Lab Root CA
+  secretName: soa-root-ca
+  duration: 8760h
+  privateKey:
+    rotationPolicy: Never
+  issuerRef:
+    name: soa-bootstrap
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: soa-internal-ca
+  namespace: soa-lab
+spec:
+  ca:
+    secretName: soa-root-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ticket-service
+  namespace: soa-lab
+spec:
+  secretName: ticket-service-cert
+  duration: 2160h
+  renewBefore: 720h
+  dnsNames:
+    - ticket-service.soa-lab.svc.cluster.local
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth
+  privateKey:
+    rotationPolicy: Always
+  issuerRef:
+    name: soa-internal-ca
+    kind: Issuer
+    group: cert-manager.io
+  keystores:
+    pkcs12:
+      create: true
+      profile: Modern2023
+      passwordSecretRef:
+        name: ticket-keystore-password
+        key: password
