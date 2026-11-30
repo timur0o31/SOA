@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <modules>
-           <module>second-service</module>
+           <module>ticket-service</module>
            <module>booking-service</module>
     </modules>
 </project>
