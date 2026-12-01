@@ -8,15 +8,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class SearchDto<T> implements Serializable {
-    @Serial
-    private static final long serialVersionUID = 1L;
 
     @Valid
     private T filter;

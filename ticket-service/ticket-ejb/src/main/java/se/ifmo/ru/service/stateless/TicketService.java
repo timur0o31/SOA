@@ -1,6 +1,8 @@
 package se.ifmo.ru.service.stateless;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import se.ifmo.ru.service.local.PersonLocal;
 import se.ifmo.ru.service.remote.TicketRemote;
 import se.ifmo.ru.utils.SearchValidation;
@@ -41,7 +43,7 @@ public class TicketService implements TicketRemote {
         return ticketMapper.toTicketResponseDto(ticket);
     }
 
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public TicketResponseDto saveTicket(TicketCreateDto ticketCreateDto) {
         log.info("Создание билета: eventId={}", ticketCreateDto.getEventId());
         Person person = parsePerson(ticketCreateDto.getPersonId(), ticketCreateDto.getPerson());
@@ -52,7 +54,7 @@ public class TicketService implements TicketRemote {
         return ticketMapper.toTicketResponseDto(ticket);
     }
 
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public TicketResponseDto sellWithDiscount(long ticketId, long personId, float discount) {
         log.info("Продажа билета со скидкой: ticketId={}, personId={}, скидка={}", ticketId, personId, discount);
         Ticket ticket = ticketRepository.findByIdSerializable(ticketId);
@@ -69,14 +71,14 @@ public class TicketService implements TicketRemote {
         return ticketMapper.toTicketResponseDto(sellTicket);
     }
 
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void deleteTicketById(Long ticketId){
         log.info("Удаление билета: ticketId={}", ticketId);
         ticketRepository.deleteById(ticketId);
         log.info("Запрос на удаление билета выполнен: ticketId={}", ticketId);
     }
 
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public TicketResponseDto updateTicket(Long ticketId, TicketUpdateDto ticketCreateDto) {
         log.info("Обновление билета: ticketId={}", ticketId);
         Ticket ticket = ticketRepository.findById(ticketId);
@@ -110,7 +112,7 @@ public class TicketService implements TicketRemote {
         return ticketStatisticsService.getAvg();
     }
 
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
     public ResponsePaginationDto<TicketResponseDto> search(SearchDto<TicketSearchFilterDto> dto) {
         log.info("Поиск билетов: страница={}, размер={}", dto.getPage(), dto.getSize());
         SearchValidation.validateSorts(dto.getSort(), Set.of("id", "name", "coordinates.x", "coordinates.y", "creationDate", "price", "type", "person.birthday", "person.weight", "person.location.x", "person.location.y", "person.location.name", "eventId"));
@@ -147,12 +149,12 @@ public class TicketService implements TicketRemote {
         return ResponsePaginationDto.ans(content, dto.getPage(), dto.getSize(), totalCount);
     }
 
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
     public ResponsePaginationDto<TicketResponseDto> getTickets(Long page, Integer size) {
         return search(new SearchDto<TicketSearchFilterDto>(null, page, (long) size, null));
     }
 
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void cancelEvent(Long eventId) {
         log.info("Начало удаления билетов по eventId={}", eventId);
         int deleted = ticketRepository.deleteByEventIdSerializable(eventId);

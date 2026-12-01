@@ -1,6 +1,8 @@
 package se.ifmo.ru.service.stateless;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import lombok.extern.slf4j.Slf4j;
 import se.ifmo.ru.service.local.PersonLocal;
 import se.ifmo.ru.service.remote.PersonRemote;
@@ -38,13 +40,13 @@ public class PersonService implements PersonRemote, PersonLocal {
         Person person = personRepository.findById(personId);
         return personMapper.toPersonResponseDto(person);
     }
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public PersonResponseDto savePerson(PersonCreateDto personCreateDto) {
         Person person = savePersonEntity(personCreateDto);
         return personMapper.toPersonResponseDto(person);
     }
 
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public Person savePersonEntity(PersonCreateDto personCreateDto) {
         log.info("Создание человека");
         Person person = personMapper.toPerson(personCreateDto);
@@ -53,7 +55,7 @@ public class PersonService implements PersonRemote, PersonLocal {
         return person;
     }
 
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void deletePersonById(Long personId){
         log.info("Удаление человека: personId={}", personId);
         if (personRepository.findById(personId)!=null) {
@@ -65,7 +67,7 @@ public class PersonService implements PersonRemote, PersonLocal {
             throw new ResourceNotFoundException("Человек с id " + personId + " не найден");
         }
     }
-    @Transactional(Transactional.TxType.REQUIRED)
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public PersonResponseDto updatePerson(Long personId, PersonCreateDto personCreateDto) {
         log.info("Обновление человека: personId={}", personId);
         Person person = personRepository.findById(personId);
@@ -74,7 +76,7 @@ public class PersonService implements PersonRemote, PersonLocal {
         log.info("Запрос на обновление человека выполнен: personId={}", personId);
         return personMapper.toPersonResponseDto(person);
     }
-
+    @TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
     public ResponsePaginationDto<PersonResponseDto> search(SearchDto<PersonSearchFilterDto> requestDto) {
         log.info("Поиск людей: страница={}, размер={}", requestDto.getPage(), requestDto.getSize());
         SearchValidation.validateSorts(requestDto.getSort(), Set.of("id", "birthday", "weight", "location.x", "location.y", "location.name"));

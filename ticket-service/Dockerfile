@@ -23,5 +23,6 @@ COPY --from=build /src/ticket-ejb/target/ticket_ejb-1.0-SNAPSHOT.jar /opt/payara
 COPY --from=build /src/ticket-web/target/ticket-web-1.0-SNAPSHOT.war /opt/payara/ticket/ticket-web.war
 COPY docker/jdbc-resources.xml /opt/payara/ticket/jdbc-resources.xml
 COPY docker/start.sh /opt/payara/ticket/start.sh
+COPY docker/tls.asadmin /opt/payara/ticket/tls.asadmin
 EXPOSE 8080
 ENTRYPOINT ["tini", "--", "/bin/bash", "/opt/payara/ticket/start.sh"]
