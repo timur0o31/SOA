@@ -16,12 +16,13 @@ final class TicketServiceTls {
     private TicketServiceTls() {
     }
 
-    static URI requireHttpsBaseUri(String value) {
+    static URI requireBaseUri(String value) {
         URI uri = URI.create(value);
-        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+        if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                || uri.getHost() == null
                 || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null
                 || uri.getPort() == 0 || uri.getPort() > 65535) {
-            throw new IllegalArgumentException("ticket.service.url должен быть базовым HTTPS-адресом без учётных данных, параметров запроса и фрагмента");
+            throw new IllegalArgumentException("ticket.service.url должен быть базовым HTTP- или HTTPS-адресом без учётных данных, параметров запроса и фрагмента");
         }
         return uri;
     }

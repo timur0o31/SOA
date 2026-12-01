@@ -1,21 +1,21 @@
 package io.github.timur0o31.soa_booking_service.resource;
 
 import io.github.timur0o31.soa_booking_service.service.BookingService;
-import jakarta.inject.Inject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 
-import io.github.timur0o31.soa_booking_service.error.exceptions.RequestValidationException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+@Component
 @Path("/reservation")
 public class BookingResource {
 
-    @Inject
+    @Autowired
     private BookingService bookingService;
 
     @POST

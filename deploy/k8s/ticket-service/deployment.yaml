@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-service
+  namespace: soa-lab
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  progressDeadlineSeconds: 900
+  selector:
+    matchLabels:
+      app: ticket-service
+  template:
+    metadata:
+      labels:
+        app: ticket-service
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [debian-sony]
+      containers:
+        - name: ticket-service
+          image: talmetov/soa-ticket:lab3-v2
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          env:
+            - name: MEM_MAX_RAM_PERCENTAGE
+              value: "50"
+            - name: DB_HOST
+              value: postgresql
+            - name: TICKET_TLS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ticket-keystore-password
+                  key: password
+          envFrom:
+            - secretRef:
+                name: soa-db
+          ports:
+            - containerPort: 8080
+            - containerPort: 8181
+          volumeMounts:
+            - name: ticket-tls
+              mountPath: /run/ticket-tls
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /api/v1/tickets/price/sum
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 15
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/v1/tickets/price/sum
+              port: 8080
+            timeoutSeconds: 15
+            periodSeconds: 20
+      volumes:
+        - name: ticket-tls
+          secret:
+            secretName: ticket-service-cert
+            items:
+              - key: keystore.p12
+                path: keystore.p12

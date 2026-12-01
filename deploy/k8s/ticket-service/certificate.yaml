@@ -1,38 +1,4 @@
 apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: soa-bootstrap
-  namespace: soa-lab
-spec:
-  selfSigned: {}
----
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: soa-root-ca
-  namespace: soa-lab
-spec:
-  isCA: true
-  commonName: SOA Lab Root CA
-  secretName: soa-root-ca
-  duration: 8760h
-  privateKey:
-    rotationPolicy: Never
-  issuerRef:
-    name: soa-bootstrap
-    kind: Issuer
-    group: cert-manager.io
----
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  name: soa-internal-ca
-  namespace: soa-lab
-spec:
-  ca:
-    secretName: soa-root-ca
----
-apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: ticket-service

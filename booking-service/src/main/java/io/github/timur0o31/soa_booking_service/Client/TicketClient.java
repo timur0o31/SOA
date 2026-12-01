@@ -2,11 +2,8 @@ package io.github.timur0o31.soa_booking_service.Client;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.context.Initialized;
-import jakarta.enterprise.event.Observes;
-import jakarta.inject.Inject;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.ProcessingException;
 import io.github.timur0o31.soa_booking_service.error.exceptions.RequestValidationException;
@@ -22,46 +19,43 @@ import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
-@ApplicationScoped
+@Component
 public class TicketClient {
     private static final Logger LOG = Logger.getLogger(TicketClient.class.getName());
     private Client client;
     private URI ticketServiceUri;
 
-    @Inject
-    @ConfigProperty(name = "ticket.service.url")
+    @Value("${ticket.service.url}")
     private String baseUrl;
 
-    @Inject
-    @ConfigProperty(name = "ticket.service.truststore.path")
+    @Value("${ticket.service.truststore.path:}")
     private String trustStorePath;
 
-    @Inject
-    @ConfigProperty(name = "ticket.service.truststore.password-file")
+    @Value("${ticket.service.truststore.password-file:}")
     private String trustStorePasswordFile;
 
-    @Inject
-    @ConfigProperty(name = "ticket.service.truststore.type", defaultValue = "PKCS12")
+    @Value("${ticket.service.truststore.type:PKCS12}")
     private String trustStoreType;
 
-    @Inject
-    @ConfigProperty(name = "ticket.service.connect-timeout-ms", defaultValue = "5000")
+    @Value("${ticket.service.connect-timeout-ms:5000}")
     private long connectTimeoutMs;
 
-    @Inject
-    @ConfigProperty(name = "ticket.service.read-timeout-ms", defaultValue = "15000")
+    @Value("${ticket.service.read-timeout-ms:15000}")
     private long readTimeoutMs;
 
     @PostConstruct
     public void init(){
-        ticketServiceUri = TicketServiceTls.requireHttpsBaseUri(baseUrl);
+        ticketServiceUri = TicketServiceTls.requireBaseUri(baseUrl);
         if (connectTimeoutMs <= 0 || readTimeoutMs <= 0) {
             throw new IllegalStateException("Тайм-ауты Ticket Service должны быть положительными");
         }
         try {
-            client = ClientBuilder.newBuilder()
-                    .sslContext(TicketServiceTls.loadTrustStore(Path.of(trustStorePath),
-                            Path.of(trustStorePasswordFile), trustStoreType))
+            var builder = ClientBuilder.newBuilder();
+            if ("https".equalsIgnoreCase(ticketServiceUri.getScheme())) {
+                builder.sslContext(TicketServiceTls.loadTrustStore(Path.of(trustStorePath),
+                        Path.of(trustStorePasswordFile), trustStoreType));
+            }
+            client = builder
                     .connectTimeout(connectTimeoutMs, TimeUnit.MILLISECONDS)
                     .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
                     .property("jersey.config.client.followRedirects", false)
@@ -71,9 +65,6 @@ public class TicketClient {
         }
     }
 
-
-    void onApplicationStarted(@Observes @Initialized(ApplicationScoped.class) Object event) {
-    }
 
     public String sell(long ticketId, long personId, float discount) {
         WebTarget target = client.target(ticketServiceUri).path("tickets/discount")

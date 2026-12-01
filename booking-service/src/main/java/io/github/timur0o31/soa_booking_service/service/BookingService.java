@@ -1,14 +1,14 @@
 package io.github.timur0o31.soa_booking_service.service;
 
 import io.github.timur0o31.soa_booking_service.Client.TicketClient;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
+import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@ApplicationScoped
+@Service
 public class BookingService {
-    @Inject
+    @Autowired
     private TicketClient ticketClient;
     public String createTicket(Long ticketId, Long personId, Float discount) {
         log.info("Запрос продажи билета: ticketId={}, personId={}, скидка={}", ticketId, personId, discount);
