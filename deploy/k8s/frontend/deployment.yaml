@@ -17,7 +17,7 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: frontend
-          image: talmetov/soa-frontend:lab3-v1
+          image: umchik1222/soa3:frontend-v1
           ports:
             - containerPort: 80
           readinessProbe:
