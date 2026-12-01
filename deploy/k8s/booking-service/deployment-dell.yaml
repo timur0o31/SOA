@@ -21,12 +21,22 @@ spec:
       containers:
         - name: booking-service
           image: umchik1222/soa3:booking-v1
+          args:
+            - --ticket.service.truststore.password-file=/run/ticket-trust/password
           ports:
             - name: http
               containerPort: 8080
           env:
             - name: TICKET_SERVICE_URL
-              value: http://ticket-service.soa-lab.svc.cluster.local:8080/api/v1
+              value: https://ticket-service.soa-lab.svc.cluster.local:8181/api/v1
+            - name: TICKET_SERVICE_TRUSTSTORE_PATH
+              value: /run/ticket-trust/truststore.p12
+            - name: TICKET_SERVICE_TRUSTSTORE_TYPE
+              value: PKCS12
+          volumeMounts:
+            - name: ticket-trust
+              mountPath: /run/ticket-trust
+              readOnly: true
           resources:
             requests:
               cpu: 100m
@@ -43,3 +53,7 @@ spec:
             tcpSocket:
               port: http
             periodSeconds: 10
+      volumes:
+        - name: ticket-trust
+          secret:
+            secretName: booking-ticket-trust
