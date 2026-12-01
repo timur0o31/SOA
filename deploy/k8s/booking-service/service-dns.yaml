@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-dns
+  namespace: soa-lab
+spec:
+  selector:
+    app: booking-service
+    booking-pool: dns
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

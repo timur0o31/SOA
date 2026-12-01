@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-dell
+  namespace: soa-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking-service
+      booking-pool: dell
+  template:
+    metadata:
+      labels:
+        app: booking-service
+        booking-pool: dell
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/hostname: debian-dell
+      containers:
+        - name: booking-service
+          image: umchik1222/soa3:booking-v1
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: TICKET_SERVICE_URL
+              value: http://ticket-service.soa-lab.svc.cluster.local:8080/api/v1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10

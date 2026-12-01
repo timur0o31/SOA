@@ -1,20 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: booking-service
+  name: booking-dns
   namespace: soa-lab
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: booking-service
+      booking-pool: dns
   template:
     metadata:
       labels:
         app: booking-service
+        booking-pool: dns
     spec:
       nodeSelector:
         kubernetes.io/arch: amd64
+        kubernetes.io/hostname: debian-dns
       containers:
         - name: booking-service
           image: umchik1222/soa3:booking-v1
@@ -35,7 +38,7 @@ spec:
             tcpSocket:
               port: http
             periodSeconds: 5
-            failureThreshold: 36
+            failureThreshold: 120
           readinessProbe:
             tcpSocket:
               port: http
