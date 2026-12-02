@@ -6,6 +6,8 @@ metadata:
 spec:
   valuesContent: |-
     additionalArguments:
+      - "--accesslog=true"
+      - "--accesslog.format=json"
       - "--entryPoints.web.http.redirections.entryPoint.to=:443"
       - "--entryPoints.web.http.redirections.entryPoint.scheme=https"
       - "--entryPoints.web.http.redirections.entryPoint.permanent=true"
