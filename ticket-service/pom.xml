@@ -12,5 +12,6 @@
     <modules>
         <module>ticket-web</module>
         <module>ticket-ejb</module>
+        <module>ticket-proxy</module>
     </modules>
 </project>

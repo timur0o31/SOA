@@ -2,7 +2,9 @@ package se.ifmo.ru.dto.response;
 
 import jakarta.json.bind.annotation.JsonbDateFormat;
 import jakarta.validation.Valid;
-import lombok.Value;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import se.ifmo.ru.dto.request.CoordinatesDto;
 import se.ifmo.ru.enums.TicketType;
 
@@ -10,24 +12,26 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 
-@Value
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class TicketResponseDto implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    Long id;
+    private Long id;
 
     @Valid
-    String name;
+    private String name;
 
     @Valid
-    CoordinatesDto coordinates;
+    private CoordinatesDto coordinates;
 
     @JsonbDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX")
-    Date creationDate;
+    private Date creationDate;
 
-    Float price;
-    TicketType type;
-    PersonResponseDto person;
-    Long eventId;
+    private Float price;
+    private TicketType type;
+    private PersonResponseDto person;
+    private Long eventId;
 }

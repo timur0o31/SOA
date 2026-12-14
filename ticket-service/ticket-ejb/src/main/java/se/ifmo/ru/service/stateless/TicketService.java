@@ -10,7 +10,6 @@ import java.util.Set;
 import jakarta.data.Sort;
 import jakarta.data.page.PageRequest;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import se.ifmo.ru.dto.request.*;
 import se.ifmo.ru.error.RequestValidationException;
