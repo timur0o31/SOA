@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+    <configuration-properties file="config.properties"/>
+    <http:listener-config name="booking" basePath="/api/v1/tickets">
+        <http:listener-connection host="0.0.0.0" port="8081"/>
+    </http:listener-config>
+
+    <flow name="sell-with-discount">
+        <http:listener config-ref="booking" path="/discount/{ticketId}/{personId}/{discount}" allowedMethods="POST">
+            <http:response statusCode="#[vars.status default 201]"/>
+        </http:listener>
+        <set-variable variableName="operation" value="sellWithDiscount"/>
+        <set-payload value="#[{arg0: attributes.uriParams.ticketId,
+                               arg1: attributes.uriParams.personId,
+                               arg2: attributes.uriParams.discount}]"/>
+        <flow-ref name="call-ticket-soap"/>
+        <error-handler ref="ticket-errors"/>
+    </flow>
+
+    <flow name="cancel-event">
+        <http:listener config-ref="booking" path="/cancel-event/{eventId}" allowedMethods="POST">
+            <http:response statusCode="#[vars.status default 204]"/>
+        </http:listener>
+        <set-variable variableName="operation" value="cancelEvent"/>
+        <set-payload value="#[{arg0: attributes.uriParams.eventId}]"/>
+        <flow-ref name="call-ticket-soap"/>
+        <error-handler ref="ticket-errors"/>
+    </flow>
+
+    <sub-flow name="call-ticket-soap">
+        <http:request method="POST" url="${TICKET_SOAP_URL}" responseTimeout="10000">
+            <http:body><![CDATA[#[output application/xml
+                ns s http://schemas.xmlsoap.org/soap/envelope/
+                ns t http://soapService.ru.ifmo.se/
+                ---
+                {s#Envelope: {s#Body: {(t#sellWithDiscount: payload) if (vars.operation == "sellWithDiscount"),
+                                       (t#cancelEvent: payload) if (vars.operation == "cancelEvent")}}}
+            ]]]></http:body>
+            <http:headers><![CDATA[#[{'Content-Type': 'text/xml; charset=UTF-8', 'SOAPAction': '""'}]]]></http:headers>
+            <!-- Payara sends SOAP 1.1 faults with HTTP 500. Read the fault before choosing the REST status. -->
+            <http:response-validator>
+                <http:success-status-code-validator values="200,500"/>
+            </http:response-validator>
+        </http:request>
+        <set-variable variableName="body" value="#[output application/java --- payload.Envelope.Body]"/>
+        <choice>
+            <when expression="#[vars.body.Fault?]">
+                <set-variable variableName="fault" value="#[output application/java --- vars.body.Fault.detail.ServiceErrorResponse]"/>
+                <set-variable variableName="status" value="#[(vars.fault.status default 502) as Number]"/>
+                <set-payload value="#[output application/json --- {status: vars.status, detail: vars.fault.detail default 'Ticket SOAP fault'}]"/>
+            </when>
+            <when expression="#[attributes.statusCode == 200 and vars.operation == 'sellWithDiscount' and vars.body.sellWithDiscountResponse.'return'.id != null]">
+                <set-payload value="#[output application/json skipNullOn='everywhere'
+                    var ticket = vars.body.sellWithDiscountResponse.'return'
+                    var person = ticket.person
+                    fun number(v) = if (v == null) null else v as Number
+                    ---
+                    {
+                        id: number(ticket.id), name: ticket.name, price: number(ticket.price),
+                        eventId: number(ticket.eventId), creationDate: ticket.creationDate, 'type': ticket.'type',
+                        coordinates: {x: number(ticket.coordinates.x), y: number(ticket.coordinates.y)},
+                        (person: {
+                            id: number(person.id), birthday: person.birthday, weight: number(person.weight),
+                            (location: {name: person.location.name, x: number(person.location.x), y: number(person.location.y)})
+                                if (person.location != null)
+                        }) if (person != null)
+                    }]"/>
+            </when>
+            <when expression="#[attributes.statusCode == 200 and vars.operation == 'cancelEvent' and vars.body.cancelEventResponse?]">
+                <set-payload value="#[null]"/>
+            </when>
+            <otherwise>
+                <raise-error type="TICKET:INVALID_RESPONSE" description="Unexpected Ticket SOAP response"/>
+            </otherwise>
+        </choice>
+    </sub-flow>
+
+    <error-handler name="ticket-errors">
+        <on-error-continue type="ANY" logException="true">
+            <set-variable variableName="status" value="#[if (error.errorType.identifier == 'TIMEOUT') 504 else 502]"/>
+            <set-payload value="#[output application/json --- {status: vars.status, detail: 'Ticket SOAP call failed'}]"/>
+        </on-error-continue>
+    </error-handler>
+</mule>

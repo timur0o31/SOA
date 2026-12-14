@@ -1,0 +1,179 @@
+<?xml version='1.0' encoding='UTF-8'?><!-- Published by XML-WS Runtime (https://github.com/eclipse-ee4j/metro-jax-ws). Runtime's version is Eclipse Metro/4.0.3.payara-p1 (metro-4.0.3.payara-maintenance-004e4e3; 2023-11-08T12:59:53+0000) XMLWS-Impl/4.0.2 XMLWS-API/4.0.1 XMLB-Impl/4.0.4 XMLB-API/4.0.1 git-revision#004e4e3. -->
+<xs:schema xmlns:tns="http://soapService.ru.ifmo.se/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0"
+           targetNamespace="http://soapService.ru.ifmo.se/">
+
+    <xs:element name="createPerson" type="tns:createPerson"/>
+
+    <xs:element name="createPersonResponse" type="tns:createPersonResponse"/>
+
+    <xs:element name="deletePerson" type="tns:deletePerson"/>
+
+    <xs:element name="deletePersonResponse" type="tns:deletePersonResponse"/>
+
+    <xs:element name="getPersonById" type="tns:getPersonById"/>
+
+    <xs:element name="getPersonByIdResponse" type="tns:getPersonByIdResponse"/>
+
+    <xs:element name="getPersons" type="tns:getPersons"/>
+
+    <xs:element name="getPersonsResponse" type="tns:getPersonsResponse"/>
+
+    <xs:element name="searchPerson" type="tns:searchPerson"/>
+
+    <xs:element name="searchPersonResponse" type="tns:searchPersonResponse"/>
+
+    <xs:element name="updatePerson" type="tns:updatePerson"/>
+
+    <xs:element name="updatePersonResponse" type="tns:updatePersonResponse"/>
+
+    <xs:complexType name="createPerson">
+        <xs:sequence>
+            <xs:element name="arg0" type="tns:personCreateDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="personCreateDto">
+        <xs:sequence>
+            <xs:element name="birthday" type="xs:string" minOccurs="0"/>
+            <xs:element name="weight" type="xs:int" minOccurs="0"/>
+            <xs:element name="location" type="tns:locationDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="locationDto">
+        <xs:sequence>
+            <xs:element name="name" type="xs:string" minOccurs="0"/>
+            <xs:element name="x" type="xs:int" minOccurs="0"/>
+            <xs:element name="y" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="createPersonResponse">
+        <xs:sequence>
+            <xs:element name="return" type="tns:personResponseDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="personResponseDto">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long" minOccurs="0"/>
+            <xs:element name="birthday" type="xs:string" minOccurs="0"/>
+            <xs:element name="weight" type="xs:int" minOccurs="0"/>
+            <xs:element name="location" type="tns:locationDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="serviceErrorResponse">
+        <xs:sequence>
+            <xs:element name="detail" type="xs:string" minOccurs="0"/>
+            <xs:element name="status" type="xs:int"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="updatePerson">
+        <xs:sequence>
+            <xs:element name="arg0" type="xs:long" minOccurs="0"/>
+            <xs:element name="arg1" type="tns:personInputDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="personInputDto">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long" minOccurs="0"/>
+            <xs:element name="birthday" type="xs:string" minOccurs="0"/>
+            <xs:element name="weight" type="xs:int" minOccurs="0"/>
+            <xs:element name="location" type="tns:locationDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="updatePersonResponse">
+        <xs:sequence>
+            <xs:element name="return" type="tns:personResponseDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="getPersonById">
+        <xs:sequence>
+            <xs:element name="arg0" type="xs:long" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="getPersonByIdResponse">
+        <xs:sequence>
+            <xs:element name="return" type="tns:personResponseDto" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="deletePerson">
+        <xs:sequence>
+            <xs:element name="arg0" type="xs:long" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="deletePersonResponse">
+        <xs:sequence/>
+    </xs:complexType>
+
+    <xs:complexType name="getPersons">
+        <xs:sequence>
+            <xs:element name="arg0" type="xs:long" minOccurs="0"/>
+            <xs:element name="arg1" type="xs:int" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="getPersonsResponse">
+        <xs:sequence>
+            <xs:element name="return" type="tns:personPageResponse" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="personPageResponse">
+        <xs:sequence>
+            <xs:element name="content" type="tns:personResponseDto" nillable="true" minOccurs="0"
+                        maxOccurs="unbounded"/>
+            <xs:element name="hasNext" type="xs:boolean"/>
+            <xs:element name="hasPrevious" type="xs:boolean"/>
+            <xs:element name="page" type="xs:long" minOccurs="0"/>
+            <xs:element name="size" type="xs:long" minOccurs="0"/>
+            <xs:element name="totalElements" type="xs:long"/>
+            <xs:element name="totalPages" type="xs:long"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="searchPerson">
+        <xs:sequence>
+            <xs:element name="arg0" type="tns:personSearchFilterDto" minOccurs="0"/>
+            <xs:element name="arg1" type="xs:long" minOccurs="0"/>
+            <xs:element name="arg2" type="xs:long" minOccurs="0"/>
+            <xs:element name="arg3" type="tns:sortDto" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="personSearchFilterDto">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long" minOccurs="0"/>
+            <xs:element name="birthday" type="xs:string" minOccurs="0"/>
+            <xs:element name="birthdayFrom" type="xs:string" minOccurs="0"/>
+            <xs:element name="birthdayTo" type="xs:string" minOccurs="0"/>
+            <xs:element name="weight" type="xs:int" minOccurs="0"/>
+            <xs:element name="weightFrom" type="xs:int" minOccurs="0"/>
+            <xs:element name="weightTo" type="xs:int" minOccurs="0"/>
+            <xs:element name="locationX" type="xs:int" minOccurs="0"/>
+            <xs:element name="locationY" type="xs:int" minOccurs="0"/>
+            <xs:element name="locationNameContains" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="sortDto">
+        <xs:sequence>
+            <xs:element name="direction" type="xs:string" minOccurs="0"/>
+            <xs:element name="field" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="searchPersonResponse">
+        <xs:sequence>
+            <xs:element name="return" type="tns:personPageResponse" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+</xs:schema>

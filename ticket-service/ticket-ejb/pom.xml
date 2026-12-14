@@ -110,6 +110,14 @@
                 <version>3.3.0</version>
                 <configuration>
                     <ejbVersion>4.0</ejbVersion>
+                    <generateClient>true</generateClient>
+                    <clientClassifier>rest-dto</clientClassifier>
+                    <clientIncludes>
+                        <clientInclude>se/ifmo/ru/dto/**</clientInclude>
+                        <clientInclude>se/ifmo/ru/enums/TicketType.class</clientInclude>
+                        <clientInclude>se/ifmo/ru/validation/**</clientInclude>
+                        <clientInclude>se/ifmo/ru/utils/*Adapter.class</clientInclude>
+                    </clientIncludes>
                 </configuration>
             </plugin>
         </plugins>
