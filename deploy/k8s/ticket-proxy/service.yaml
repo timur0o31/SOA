@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-proxy
+  namespace: soa-lab
+spec:
+  selector:
+    app: ticket-proxy
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

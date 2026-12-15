@@ -29,7 +29,7 @@ spec:
                     values: [debian-sony]
       containers:
         - name: ticket-service
-          image: talmetov/soa-ticket:lab3-v2
+          image: talmetov/soa-ticket:lab4-v1
           resources:
             requests:
               cpu: 250m
@@ -59,14 +59,14 @@ spec:
               readOnly: true
           startupProbe:
             httpGet:
-              path: /api/v1/tickets/price/sum
+              path: /TicketSoapServiceImplService?wsdl
               port: 8080
             periodSeconds: 10
             timeoutSeconds: 15
             failureThreshold: 60
           readinessProbe:
             httpGet:
-              path: /api/v1/tickets/price/sum
+              path: /TicketSoapServiceImplService?wsdl
               port: 8080
             timeoutSeconds: 15
             periodSeconds: 20

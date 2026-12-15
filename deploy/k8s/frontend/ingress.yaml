@@ -23,6 +23,20 @@ spec:
                 name: booking-service
                 port:
                   number: 8080
+          - path: /api/v1/tickets
+            pathType: Prefix
+            backend:
+              service:
+                name: ticket-proxy
+                port:
+                  number: 8080
+          - path: /api/v1/persons
+            pathType: Prefix
+            backend:
+              service:
+                name: ticket-proxy
+                port:
+                  number: 8080
           - path: /
             pathType: Prefix
             backend:

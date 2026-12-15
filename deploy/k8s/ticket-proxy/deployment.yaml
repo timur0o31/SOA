@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-proxy
+  namespace: soa-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ticket-proxy
+  template:
+    metadata:
+      labels:
+        app: ticket-proxy
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      containers:
+        - name: ticket-proxy
+          image: talmetov/soa-ticket-proxy:lab4-v1
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MEM_MAX_RAM_PERCENTAGE
+              value: "50"
+            - name: TICKET_SOAP_URL
+              value: http://ticket-service:8080/TicketSoapServiceImplService
+            - name: PERSON_SOAP_URL
+              value: http://ticket-service:8080/PersonSoapServiceImplService
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/v1/tickets?page=0&size=1
+              port: http
+            timeoutSeconds: 10
+            periodSeconds: 15
