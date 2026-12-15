@@ -71,7 +71,7 @@
                 <artifactId>jaxws-maven-plugin</artifactId>
                 <version>4.0.3</version>
                 <configuration>
-                    <wsdlDirectory>src/main/resources/wsdl</wsdlDirectory>
+                    <wsdlDirectory>src/main/resources</wsdlDirectory>
                 </configuration>
                 <executions>
                     <execution>
@@ -79,7 +79,7 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>person.wsdl</wsdlFile></wsdlFiles>
-                            <wsdlLocation>/wsdl/person.wsdl</wsdlLocation>
+                            <wsdlLocation>/person.wsdl</wsdlLocation>
                             <packageName>se.ifmo.ru.soap.person</packageName>
                         </configuration>
                     </execution>
@@ -88,7 +88,7 @@
                         <goals><goal>wsimport</goal></goals>
                         <configuration>
                             <wsdlFiles><wsdlFile>ticket.wsdl</wsdlFile></wsdlFiles>
-                            <wsdlLocation>/wsdl/ticket.wsdl</wsdlLocation>
+                            <wsdlLocation>/ticket.wsdl</wsdlLocation>
                             <packageName>se.ifmo.ru.soap.ticket</packageName>
                         </configuration>
                     </execution>

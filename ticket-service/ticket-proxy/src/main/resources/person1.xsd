@@ -2,7 +2,8 @@
 <xs:schema xmlns:ns1="http://soapService.ru.ifmo.se/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0"
            targetNamespace="urn:soa:faults">
 
-    <xs:import namespace="http://soapService.ru.ifmo.se/" schemaLocation="ticket-2.xsd"/>
+    <xs:import namespace="http://soapService.ru.ifmo.se/"
+               schemaLocation="person2.xsd"/>
 
     <xs:element name="ServiceErrorResponse" nillable="true" type="ns1:serviceErrorResponse"/>
 </xs:schema>

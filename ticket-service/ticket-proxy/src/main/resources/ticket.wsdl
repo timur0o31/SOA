@@ -7,10 +7,12 @@
              targetNamespace="http://soapService.ru.ifmo.se/" name="TicketSoapServiceImplService">
     <types>
         <xsd:schema>
-            <xsd:import namespace="urn:soa:faults" schemaLocation="ticket-1.xsd"/>
+            <xsd:import namespace="urn:soa:faults"
+                        schemaLocation="ticket1.xsd"/>
         </xsd:schema>
         <xsd:schema>
-            <xsd:import namespace="http://soapService.ru.ifmo.se/" schemaLocation="ticket-2.xsd"/>
+            <xsd:import namespace="http://soapService.ru.ifmo.se/"
+                        schemaLocation="ticket2.xsd"/>
         </xsd:schema>
     </types>
     <message name="getTicketById">
@@ -58,6 +60,12 @@
     <message name="getCountByPersonIdResponse">
         <part name="parameters" element="tns:getCountByPersonIdResponse"/>
     </message>
+    <message name="getPriceSum">
+        <part name="parameters" element="tns:getPriceSum"/>
+    </message>
+    <message name="getPriceSumResponse">
+        <part name="parameters" element="tns:getPriceSumResponse"/>
+    </message>
     <message name="sellWithDiscount">
         <part name="parameters" element="tns:sellWithDiscount"/>
     </message>
@@ -75,12 +83,6 @@
     </message>
     <message name="cancelEventResponse">
         <part name="parameters" element="tns:cancelEventResponse"/>
-    </message>
-    <message name="getPriceSum">
-        <part name="parameters" element="tns:getPriceSum"/>
-    </message>
-    <message name="getPriceSumResponse">
-        <part name="parameters" element="tns:getPriceSumResponse"/>
     </message>
     <portType name="TicketSoapService">
         <operation name="getTicketById">
@@ -139,6 +141,14 @@
             <fault message="tns:ServiceException" name="ServiceException"
                    wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/getCountByPersonId/Fault/ServiceException"/>
         </operation>
+        <operation name="getPriceSum">
+            <input wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/getPriceSumRequest"
+                   message="tns:getPriceSum"/>
+            <output wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/getPriceSumResponse"
+                    message="tns:getPriceSumResponse"/>
+            <fault message="tns:ServiceException" name="ServiceException"
+                   wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/getPriceSum/Fault/ServiceException"/>
+        </operation>
         <operation name="sellWithDiscount">
             <input wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/sellWithDiscountRequest"
                    message="tns:sellWithDiscount"/>
@@ -162,14 +172,6 @@
                     message="tns:cancelEventResponse"/>
             <fault message="tns:ServiceException" name="ServiceException"
                    wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/cancelEvent/Fault/ServiceException"/>
-        </operation>
-        <operation name="getPriceSum">
-            <input wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/getPriceSumRequest"
-                   message="tns:getPriceSum"/>
-            <output wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/getPriceSumResponse"
-                    message="tns:getPriceSumResponse"/>
-            <fault message="tns:ServiceException" name="ServiceException"
-                   wsam:Action="http://soapService.ru.ifmo.se/TicketSoapService/getPriceSum/Fault/ServiceException"/>
         </operation>
     </portType>
     <binding name="TicketSoapServiceImplPortBinding" type="tns:TicketSoapService">
@@ -258,6 +260,18 @@
                 <soap:fault name="ServiceException" use="literal"/>
             </fault>
         </operation>
+        <operation name="getPriceSum">
+            <soap:operation soapAction=""/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+            <fault name="ServiceException">
+                <soap:fault name="ServiceException" use="literal"/>
+            </fault>
+        </operation>
         <operation name="sellWithDiscount">
             <soap:operation soapAction=""/>
             <input>
@@ -283,18 +297,6 @@
             </fault>
         </operation>
         <operation name="cancelEvent">
-            <soap:operation soapAction=""/>
-            <input>
-                <soap:body use="literal"/>
-            </input>
-            <output>
-                <soap:body use="literal"/>
-            </output>
-            <fault name="ServiceException">
-                <soap:fault name="ServiceException" use="literal"/>
-            </fault>
-        </operation>
-        <operation name="getPriceSum">
             <soap:operation soapAction=""/>
             <input>
                 <soap:body use="literal"/>

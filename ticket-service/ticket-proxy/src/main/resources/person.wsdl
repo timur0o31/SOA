@@ -7,10 +7,12 @@
              targetNamespace="http://soapService.ru.ifmo.se/" name="PersonSoapServiceImplService">
     <types>
         <xsd:schema>
-            <xsd:import namespace="urn:soa:faults" schemaLocation="person-1.xsd"/>
+            <xsd:import namespace="urn:soa:faults"
+                        schemaLocation="person1.xsd"/>
         </xsd:schema>
         <xsd:schema>
-            <xsd:import namespace="http://soapService.ru.ifmo.se/" schemaLocation="person-2.xsd"/>
+            <xsd:import namespace="http://soapService.ru.ifmo.se/"
+                        schemaLocation="person2.xsd"/>
         </xsd:schema>
     </types>
     <message name="createPerson">
