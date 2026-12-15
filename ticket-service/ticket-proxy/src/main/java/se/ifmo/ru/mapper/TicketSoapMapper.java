@@ -3,7 +3,6 @@ package se.ifmo.ru.mapper;
 import jakarta.xml.bind.JAXBElement;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.ReportingPolicy;
 import se.ifmo.ru.dto.request.SortDto;
 import se.ifmo.ru.dto.request.TicketCreateDto;
 import se.ifmo.ru.dto.request.TicketSearchFilterDto;
@@ -11,20 +10,27 @@ import se.ifmo.ru.dto.request.TicketUpdateDto;
 import se.ifmo.ru.dto.response.ResponsePaginationDto;
 import se.ifmo.ru.dto.response.TicketResponseDto;
 import se.ifmo.ru.soap.ticket.ObjectFactory;
+import se.ifmo.ru.soap.ticket.SoapSortDto;
+import se.ifmo.ru.soap.ticket.SoapTicketCreateDto;
+import se.ifmo.ru.soap.ticket.SoapTicketResponseDto;
+import se.ifmo.ru.soap.ticket.SoapTicketSearchFilterDto;
+import se.ifmo.ru.soap.ticket.SoapTicketUpdateDto;
 import se.ifmo.ru.soap.ticket.TicketPageResponse;
 import se.ifmo.ru.soap.ticket.TicketType;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 
-@Mapper(componentModel = "jakarta-cdi", unmappedTargetPolicy = ReportingPolicy.ERROR)
+import static org.mapstruct.ReportingPolicy.ERROR;
+
+@Mapper(componentModel = "jakarta-cdi", unmappedTargetPolicy = ERROR)
 public interface TicketSoapMapper {
-    se.ifmo.ru.soap.ticket.TicketCreateDto toSoap(TicketCreateDto dto);
-    se.ifmo.ru.soap.ticket.TicketUpdateDto toSoap(TicketUpdateDto dto);
-    List<se.ifmo.ru.soap.ticket.SortDto> toSoap(List<SortDto> sort);
+    SoapTicketCreateDto toSoap(TicketCreateDto dto);
+    SoapTicketUpdateDto toSoap(TicketUpdateDto dto);
+    List<SoapSortDto> toSoap(List<SortDto> sort);
 
     @Mapping(target = "type", source = "filter")
-    se.ifmo.ru.soap.ticket.TicketSearchFilterDto toSoap(TicketSearchFilterDto filter);
+    SoapTicketSearchFilterDto toSoap(TicketSearchFilterDto filter);
 
     default String toSoap(OffsetDateTime value) {
         return value == null ? null : value.toString();
@@ -36,10 +42,10 @@ public interface TicketSoapMapper {
             return null;
         }
         TicketType type = filter.getType() == null ? null : TicketType.valueOf(filter.getType().name());
-        return new ObjectFactory().createTicketSearchFilterDtoType(type);
+        return new ObjectFactory().createSoapTicketSearchFilterDtoType(type);
     }
 
-    TicketResponseDto toRest(se.ifmo.ru.soap.ticket.TicketResponseDto ticket);
+    TicketResponseDto toRest(SoapTicketResponseDto ticket);
 
     default ResponsePaginationDto<TicketResponseDto> toRest(TicketPageResponse page) {
         return new ResponsePaginationDto<>(

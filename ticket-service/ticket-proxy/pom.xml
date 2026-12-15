@@ -80,6 +80,9 @@
                         <configuration>
                             <wsdlFiles><wsdlFile>person.wsdl</wsdlFile></wsdlFiles>
                             <wsdlLocation>/person.wsdl</wsdlLocation>
+                            <bindingFiles>
+                                <bindingFile>${project.basedir}/src/main/jaxb/person.xjb</bindingFile>
+                            </bindingFiles>
                             <packageName>se.ifmo.ru.soap.person</packageName>
                         </configuration>
                     </execution>
@@ -89,6 +92,9 @@
                         <configuration>
                             <wsdlFiles><wsdlFile>ticket.wsdl</wsdlFile></wsdlFiles>
                             <wsdlLocation>/ticket.wsdl</wsdlLocation>
+                            <bindingFiles>
+                                <bindingFile>${project.basedir}/src/main/jaxb/ticket.xjb</bindingFile>
+                            </bindingFiles>
                             <packageName>se.ifmo.ru.soap.ticket</packageName>
                         </configuration>
                     </execution>

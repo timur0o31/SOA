@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jaxb:bindings xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
+               xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               version="3.0" schemaLocation="../resources/ticket2.xsd" node="/xs:schema">
+    <jaxb:bindings node="xs:complexType[@name='ticketCreateDto']">
+        <jaxb:class name="SoapTicketCreateDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='ticketUpdateDto']">
+        <jaxb:class name="SoapTicketUpdateDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='ticketResponseDto']">
+        <jaxb:class name="SoapTicketResponseDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='ticketSearchFilterDto']">
+        <jaxb:class name="SoapTicketSearchFilterDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='sortDto']">
+        <jaxb:class name="SoapSortDto"/>
+    </jaxb:bindings>
+</jaxb:bindings>

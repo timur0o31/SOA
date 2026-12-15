@@ -1,0 +1,20 @@
+    <?xml version="1.0" encoding="UTF-8"?>
+<jaxb:bindings xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
+               xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               version="3.0" schemaLocation="../resources/person2.xsd" node="/xs:schema">
+    <jaxb:bindings node="xs:complexType[@name='personCreateDto']">
+        <jaxb:class name="SoapPersonCreateDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='personInputDto']">
+        <jaxb:class name="SoapPersonInputDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='personResponseDto']">
+        <jaxb:class name="SoapPersonResponseDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='personSearchFilterDto']">
+        <jaxb:class name="SoapPersonSearchFilterDto"/>
+    </jaxb:bindings>
+    <jaxb:bindings node="xs:complexType[@name='sortDto']">
+        <jaxb:class name="SoapSortDto"/>
+    </jaxb:bindings>
+</jaxb:bindings>
