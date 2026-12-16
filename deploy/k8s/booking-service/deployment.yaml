@@ -4,7 +4,7 @@ metadata:
   name: booking-service
   namespace: soa-lab
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: booking-service
@@ -25,7 +25,7 @@ spec:
               containerPort: 8080
           env:
             - name: TICKET_SERVICE_URL
-              value: https://ticket-service.soa-lab.svc.cluster.local:8181/api/v1
+              value: https://mule-esb.soa-lab.svc.cluster.local:8081/api/v1
             - name: TICKET_SERVICE_TRUSTSTORE_PATH
               value: /run/ticket-trust/truststore.p12
             - name: TICKET_SERVICE_TRUSTSTORE_TYPE

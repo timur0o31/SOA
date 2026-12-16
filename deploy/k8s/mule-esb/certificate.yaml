@@ -1,0 +1,25 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mule-esb
+  namespace: soa-lab
+spec:
+  secretName: mule-esb-cert
+  duration: 2160h
+  renewBefore: 720h
+  dnsNames:
+    - mule-esb.soa-lab.svc.cluster.local
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth
+  issuerRef:
+    name: soa-internal-ca
+    kind: Issuer
+  keystores:
+    pkcs12:
+      create: true
+      profile: Modern2023
+      passwordSecretRef:
+        name: ticket-keystore-password
+        key: password

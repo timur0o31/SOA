@@ -5,6 +5,8 @@ metadata:
   namespace: soa-lab
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: ticket-proxy
@@ -15,9 +17,29 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/arch: amd64
+        kubernetes.io/hostname: debian-sony
+      initContainers:
+        - name: configure-trust
+          image: soa-ticket-proxy:lab4-local
+          imagePullPolicy: Never
+          command:
+            - /bin/sh
+            - -c
+            - >-
+              cp /opt/payara/appserver/glassfish/domains/domain1/config/cacerts.p12 /trust/cacerts.p12 &&
+              keytool -importcert -noprompt -trustcacerts -alias soa-lab-root
+              -file /run/soa-ca/ca.crt -keystore /trust/cacerts.p12
+              -storetype PKCS12 -storepass changeit
+          volumeMounts:
+            - name: proxy-trust
+              mountPath: /trust
+            - name: soa-ca
+              mountPath: /run/soa-ca
+              readOnly: true
       containers:
         - name: ticket-proxy
-          image: talmetov/soa-ticket-proxy:lab4-v1
+          image: soa-ticket-proxy:lab4-local
+          imagePullPolicy: Never
           ports:
             - name: http
               containerPort: 8080
@@ -25,9 +47,13 @@ spec:
             - name: MEM_MAX_RAM_PERCENTAGE
               value: "50"
             - name: TICKET_SOAP_URL
-              value: http://ticket-service:8080/TicketSoapServiceImplService
+              value: https://ticket-service.soa-lab.svc.cluster.local:8181/TicketSoapServiceImplService
             - name: PERSON_SOAP_URL
-              value: http://ticket-service:8080/PersonSoapServiceImplService
+              value: https://ticket-service.soa-lab.svc.cluster.local:8181/PersonSoapServiceImplService
+          volumeMounts:
+            - name: proxy-trust
+              mountPath: /opt/payara/appserver/glassfish/domains/domain1/config/cacerts.p12
+              subPath: cacerts.p12
           resources:
             requests:
               cpu: 250m
@@ -46,3 +72,12 @@ spec:
               port: http
             timeoutSeconds: 10
             periodSeconds: 15
+      volumes:
+        - name: proxy-trust
+          emptyDir: {}
+        - name: soa-ca
+          secret:
+            secretName: soa-root-ca
+            items:
+              - key: tls.crt
+                path: ca.crt

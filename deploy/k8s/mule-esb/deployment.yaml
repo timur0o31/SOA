@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mule-esb
+  namespace: soa-lab
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: mule-esb
+  template:
+    metadata:
+      labels:
+        app: mule-esb
+    spec:
+      securityContext:
+        fsGroup: 10001
+      nodeSelector:
+        kubernetes.io/hostname: debian-sony
+        kubernetes.io/arch: amd64
+      initContainers:
+        - name: configure-memory
+          image: soa-mule-esb:lab4-v2
+          imagePullPolicy: Never
+          command:
+            - /bin/sh
+            - -c
+            - >-
+              sed -e 's/^wrapper.java.initmemory=.*/wrapper.java.initmemory=256/'
+              -e 's/^wrapper.java.maxmemory=.*/wrapper.java.maxmemory=512/'
+              /opt/mule/conf/wrapper.conf > /config/wrapper.conf &&
+              cp /opt/java/openjdk/lib/security/cacerts /config/java-cacerts &&
+              keytool -importcert -noprompt -trustcacerts -alias soa-lab-root
+              -file /run/soa-ca/ca.crt -keystore /config/java-cacerts -storepass changeit
+          volumeMounts:
+            - name: mule-config
+              mountPath: /config
+            - name: soa-ca
+              mountPath: /run/soa-ca
+              readOnly: true
+      containers:
+        - name: mule-esb
+          image: soa-mule-esb:lab4-v2
+          imagePullPolicy: Never
+          ports:
+            - name: https
+              containerPort: 8081
+          env:
+            - name: TICKET_SOAP_URL
+              value: https://ticket-service.soa-lab.svc.cluster.local:8181/TicketSoapServiceImplService
+            - name: MULE_KEYSTORE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ticket-keystore-password
+                  key: password
+          volumeMounts:
+            - name: mule-config
+              mountPath: /opt/mule/conf/wrapper.conf
+              subPath: wrapper.conf
+            - name: mule-config
+              mountPath: /opt/java/openjdk/lib/security/cacerts
+              subPath: java-cacerts
+            - name: mule-tls
+              mountPath: /run/mule-tls
+              readOnly: true
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 10
+      volumes:
+        - name: mule-config
+          emptyDir: {}
+        - name: soa-ca
+          secret:
+            secretName: soa-root-ca
+            items:
+              - key: tls.crt
+                path: ca.crt
+        - name: mule-tls
+          secret:
+            secretName: mule-esb-cert
+            items:
+              - key: keystore.p12
+                path: keystore.p12

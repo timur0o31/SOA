@@ -35,7 +35,7 @@ public class PersonResource {
     @POST
     public Response createPerson(@NotNull @Valid PersonCreateDto dto) throws ServiceException {
         var person = personClient.getPort().createPerson(mapper.toSoap(dto));
-        return Response.ok(mapper.toRest(person)).build();
+        return Response.status(Response.Status.CREATED).entity(mapper.toRest(person)).build();
     }
 
     @DELETE

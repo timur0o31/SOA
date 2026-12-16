@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mule-esb
+  namespace: soa-lab
+spec:
+  selector:
+    app: mule-esb
+  ports:
+    - name: https
+      port: 8081
+      targetPort: https

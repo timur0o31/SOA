@@ -3,16 +3,22 @@
       xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
       xmlns:http="http://www.mulesoft.org/schema/mule/http"
       xmlns:wsc="http://www.mulesoft.org/schema/mule/wsc"
+      xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="
         http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
         http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
-        http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd">
+        http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd
+        http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd">
 
     <configuration-properties file="config.properties"/>
 
     <http:listener-config name="booking" basePath="/api/v1/tickets">
-        <http:listener-connection host="0.0.0.0" port="8081"/>
+        <http:listener-connection host="0.0.0.0" port="8081" protocol="HTTPS">
+            <tls:context>
+                <tls:key-store path="/run/mule-tls/keystore.p12" type="pkcs12" password="${MULE_KEYSTORE_PASSWORD}" keyPassword="${MULE_KEYSTORE_PASSWORD}"/>
+            </tls:context>
+        </http:listener-connection>
     </http:listener-config>
 
     <wsc:config name="TicketSOAPConfig">
